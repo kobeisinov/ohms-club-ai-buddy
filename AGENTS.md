@@ -175,6 +175,11 @@ pio run --target upload --target monitor
 If `pio` isn't found, `docs/01-setup-toolchain.md` has the fallbacks
 (`~/.platformio/penv/bin/pio`, or `python3 -m platformio`).
 
+That command needs no `-e` flag because `platformio.ini` sets
+`default_envs = ohmie`. Don't remove it: without a default, `pio run` acts on
+*every* environment, so `ohmie-debug` flashes second and overwrites the normal
+build. If you add a new `[env:...]`, leave the default pointing at `ohmie`.
+
 **You cannot flash the board from a cloud sandbox** — flashing needs physical
 USB access to the machine the board is plugged into. If you are running
 remotely, write the code, compile-verify it if you can, and hand the participant
