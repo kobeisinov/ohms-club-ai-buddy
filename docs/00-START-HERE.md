@@ -103,8 +103,14 @@ want your terminal back.
 
 ## Step 5 — Play with him
 
-- **Tap BOOT** — you pet him. He gets happy for a couple of seconds.
-  The terminal counts how many times: `[pet] petted 3 times`.
+- **Look for the arrow** — when he's waiting for you, an arrow points up at
+  the top-right corner with `press boot` underneath. That's telling you where
+  the BOOT button is on the board.
+- **Tap BOOT** — you pet him, and he steps to his next mood: happy, sleepy,
+  curious, thinking, alert, then back round to idle. The name of the mood is
+  on the bottom line, and the terminal prints both `[pet] petted 3 times` and
+  `[mood] curious`. Keep tapping to cycle all the way round.
+- **Leave him alone for 20 seconds** — the arrow comes back to nudge you.
 - **Leave him alone for 25 seconds** — he starts thinking (little bubbles).
 - **Leave him a full minute** — he gets sleepy.
 - **Hold BOOT for about a second** — he goes to sleep, with `z`'s drifting up.

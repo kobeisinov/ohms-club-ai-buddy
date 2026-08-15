@@ -11,7 +11,8 @@
  *    1. Plays a short intro: the Ohm's Club mark appears, then the
  *       omega "wakes up" and becomes OHMIE, your buddy.
  *    2. OHMIE lives on screen with a mood that changes over time.
- *    3. Tap BOOT to pet him. Hold BOOT to put him to sleep / wake him.
+ *    3. Tap BOOT to step him through his moods. Hold BOOT to put him to
+ *       sleep / wake him. An arrow points at the button until you find it.
  *    4. If you wire up a sensor (see src/sensors.h) he reacts to it.
  *
  *  WHERE TO MAKE CHANGES
@@ -244,11 +245,22 @@ void playIntro() {
 //  OHMIE's little brain
 // ====================================================================
 
+// How long a mood you picked with the button sticks before he drifts back
+// to idle on his own. Turn this up if moods feel like they vanish too fast.
+#define MOOD_HOLD_MS 6000
+
+// The "press boot" prompt shows until the button is first pressed, then
+// comes back after this long with nobody touching him.
+#define CTA_IDLE_MS 20000
+
 OhmieMood mood = MOOD_IDLE;
 uint32_t moodUntil = 0;      // when a temporary mood expires
 uint32_t lastInteraction = 0;
 bool asleep = false;
 uint32_t petCount = 0;
+
+OhmieMood manualMood = MOOD_IDLE;  // how far tap-cycling has got
+bool ctaDismissed = false;         // has BOOT ever been pressed?
 
 // Show a mood for a while, then drift back to idle on its own.
 void setMood(OhmieMood m, uint32_t holdMs) {
@@ -326,13 +338,20 @@ void loop() {
   if (tapLatched) {
     tapLatched = false;
     lastInteraction = now;
+    ctaDismissed = true;
     if (asleep) {
+      // A tap while he's asleep just wakes him -- it doesn't also burn a
+      // mood step, or you'd never see the one you woke him into.
       asleep = false;
       setMood(MOOD_CURIOUS, 1500);
       Serial.println("[wake] good morning");
     } else {
       petCount++;
-      setMood(MOOD_HAPPY, 2000);
+      // Step to the next feeling. This is the button "controlling" him:
+      // idle -> happy -> sleepy -> curious -> thinking -> alert -> idle...
+      // Starting from idle means your first tap still lands on happy.
+      manualMood = (OhmieMood)((manualMood + 1) % MOOD_COUNT);
+      setMood(manualMood, MOOD_HOLD_MS);
       Serial.printf("[pet] petted %lu times\n", (unsigned long)petCount);
     }
   }
@@ -340,6 +359,7 @@ void loop() {
   if (holdLatched) {
     holdLatched = false;
     lastInteraction = now;
+    ctaDismissed = true;
     asleep = !asleep;
     Serial.printf("[sleep] %s\n", asleep ? "going to sleep" : "waking up");
     if (!asleep) setMood(MOOD_CURIOUS, 1500);
@@ -360,12 +380,20 @@ void loop() {
 
   drawOhmie(SCREEN_WIDTH / 2, 17, mood, now, !asleep);
 
+  // Nudge people toward the button they can't see from the screen: until
+  // BOOT has ever been pressed, and again once he's been left alone.
+  bool showCta = !ctaDismissed || (now - lastInteraction) > CTA_IDLE_MS;
+
   if (asleep) {
     // little z's drifting up
+    // These own the top-right corner, which is also where the CTA arrow
+    // goes -- so the sleep screen wins and the arrow stays hidden here.
     for (int i = 0; i < 3; i++) {
       if (((now / 500) % 4) > (uint32_t)i)
         display.setCursor(52 + i * 4, 12 - i * 5), display.print("z");
     }
+  } else if (showCta) {
+    drawPressBootCta(now);
   } else {
     printCentered(moodName(mood), 32);
   }

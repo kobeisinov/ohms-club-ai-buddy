@@ -168,3 +168,36 @@ inline void drawOhmie(int cx, int cy, OhmieMood mood, uint32_t t, bool bob = tru
     }
   }
 }
+
+// ---- "press boot" call-to-action ------------------------------------
+// A diagonal arrow in the top-right corner, pointing up and out at where
+// the BOOT button physically sits, plus a caption on the bottom line.
+//
+// Why the top-right is safe: OHMIE's arch only reaches x = cx + OHMIE_R,
+// which is 47 on this screen, and his widest extra (the THINKING bubbles)
+// stops at x = 54. Nothing here is drawn left of x = 56.
+//
+// The one place it DOES clash is the sleep animation -- those z's live in
+// this same corner -- so main.cpp doesn't call this while he's asleep.
+//
+// t is millis(). It drives a 1px shuffle toward the corner, which catches
+// the eye without a blocking delay().
+inline void drawPressBootCta(uint32_t t) {
+  const int n = ((t / 400) % 2) ? 1 : 0;   // 0 or 1, twice a second
+  const int tipX = 69 + n, tipY = 2 - n;
+
+  // The shaft is drawn twice, one pixel apart, so it reads as a stroke
+  // instead of a hairline on a screen this small.
+  display.drawLine(56 + n, 13 - n, 64 + n, 6 - n, SSD1306_WHITE);
+  display.drawLine(56 + n, 14 - n, 64 + n, 7 - n, SSD1306_WHITE);
+
+  // solid head at the top-right end
+  display.fillTriangle(tipX, tipY,
+                       tipX - 3, tipY + 7,
+                       tipX - 8, tipY + 2, SSD1306_WHITE);
+
+  // Caption goes on the bottom text line -- the same line the mood name
+  // normally uses. 10 characters x 6px = 60px, centered in 72.
+  display.setCursor((SCREEN_WIDTH - 10 * 6) / 2, 32);
+  display.print("press boot");
+}

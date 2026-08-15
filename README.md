@@ -21,7 +21,8 @@ By the end of the session your OHMIE will:
 
 - boot with an intro where the Ohm's Club logo turns into him,
 - idle, blink, get bored, get sleepy, and doze off,
-- react when you pet him (tap **BOOT**) or put him to sleep (hold **BOOT**),
+- let you step him through his moods (tap **BOOT**) or put him to sleep
+  (hold **BOOT**), with an arrow on screen pointing out where that button is,
 - and **react to the physical world** through a sensor you wire up yourself.
 
 Everything he does is a few dozen lines of readable C++ that you can change.

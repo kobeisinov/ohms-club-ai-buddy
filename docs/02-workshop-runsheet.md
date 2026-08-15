@@ -117,7 +117,9 @@ The terminal shows what he's thinking:
 
 **Play with him:**
 
-- **Tap BOOT** → you pet him, he's happy
+- **Tap BOOT** → you pet him and he steps to the next mood. Keep tapping to
+  go all the way round: happy → sleepy → curious → thinking → alert → idle
+- **Wait 20 s** → the `press boot` arrow reappears in the top-right corner
 - **Wait 25 s** → he starts thinking
 - **Wait 60 s** → he gets sleepy
 - **Hold BOOT ~1 s** → he sleeps, with z's. Hold again to wake.
