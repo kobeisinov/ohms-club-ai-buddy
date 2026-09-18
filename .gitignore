@@ -15,3 +15,7 @@ Thumbs.db
 *.swp
 *~
 .idea/
+
+# Raw showcase footage / screenshots (the trimmed copy lives in docs/media/)
+IMG_*.MOV
+/showcase.png
